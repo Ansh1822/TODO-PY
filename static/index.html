@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Desklist — Daily Tasks</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Desklist</span>
+        </div>
+        <div class="sync-status" id="syncStatus" title="Backend connection status">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span class="sync-label" id="syncLabel">Connecting…</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="day-header">
+          <div>
+            <h1 class="day-title" id="dayTitle">Today</h1>
+            <p class="day-summary" id="daySummary">Loading tasks…</p>
+          </div>
+          <div class="search-wrap">
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search tasks"
+              aria-label="Search tasks"
+            />
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </div>
+        </section>
+
+        <form class="composer" id="composerForm" autocomplete="off">
+          <div class="composer-main">
+            <input
+              type="text"
+              id="taskTitleInput"
+              class="composer-input"
+              placeholder="Write a task and press Enter…"
+              maxlength="160"
+              aria-label="New task title"
+              required
+            />
+            <div class="composer-actions">
+              <button
+                type="button"
+                id="toggleDetailsBtn"
+                class="btn-ghost"
+                aria-expanded="false"
+                aria-controls="composerDetails"
+              >
+                Details
+              </button>
+              <button type="submit" class="btn-primary" id="addTaskBtn">
+                Add
+              </button>
+            </div>
+          </div>
+
+          <div class="composer-details" id="composerDetails" hidden>
+            <div class="details-grid">
+              <label class="field">
+                <span class="field-label">List</span>
+                <select id="taskCategoryInput" class="field-control">
+                  <option value="general">General</option>
+                  <option value="work">Work</option>
+                  <option value="personal">Personal</option>
+                  <option value="errands">Errands</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Priority</span>
+                <select id="taskPriorityInput" class="field-control">
+                  <option value="normal">Normal</option>
+                  <option value="high">High</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Due date</span>
+                <input type="date" id="taskDueInput" class="field-control" />
+              </label>
+            </div>
+            <label class="field field-full">
+              <span class="field-label">Note</span>
+              <input
+                type="text"
+                id="taskNotesInput"
+                class="field-control"
+                placeholder="Optional context or link…"
+                maxlength="1000"
+              />
+            </label>
+          </div>
+        </form>
+
+        <div class="toolbar" role="region" aria-label="Task filters">
+          <div class="tabs" role="tablist" aria-label="Filter by status">
+            <button
+              type="button"
+              class="tab is-active"
+              role="tab"
+              aria-selected="true"
+              data-status="all"
+            >
+              All <span class="tab-count" id="countAll">0</span>
+            </button>
+            <button
+              type="button"
+              class="tab"
+              role="tab"
+              aria-selected="false"
+              data-status="active"
+            >
+              Open <span class="tab-count" id="countActive">0</span>
+            </button>
+            <button
+              type="button"
+              class="tab"
+              role="tab"
+              aria-selected="false"
+              data-status="completed"
+            >
+              Done <span class="tab-count" id="countCompleted">0</span>
+            </button>
+          </div>
+
+          <div class="filter-selects">
+            <select id="filterCategory" class="filter-select" aria-label="Filter by list">
+              <option value="all">All lists</option>
+              <option value="general">General</option>
+              <option value="work">Work</option>
+              <option value="personal">Personal</option>
+              <option value="errands">Errands</option>
+            </select>
+            <select id="filterPriority" class="filter-select" aria-label="Filter by priority">
+              <option value="all">Any priority</option>
+              <option value="high">High</option>
+              <option value="normal">Normal</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <section class="sheet" aria-live="polite">
+          <ul class="task-list" id="taskList"></ul>
+          <div class="empty-state" id="emptyState" hidden>
+            <p class="empty-title" id="emptyTitle">Nothing on the list.</p>
+            <p class="empty-copy" id="emptyCopy">
+              Press <kbd>N</kbd> to jot down your next task.
+            </p>
+          </div>
+        </section>
+
+        <footer class="sheet-footer">
+          <button type="button" class="btn-link" id="clearCompletedBtn" disabled>
+            Clear completed
+          </button>
+
+          <div class="footer-right">
+            <span class="shortcut-note">
+              <kbd>N</kbd> new · <kbd>/</kbd> search · double-click to edit
+            </span>
+            <button
+              type="button"
+              class="btn-inspector-toggle"
+              id="toggleInspectorBtn"
+              aria-expanded="false"
+              aria-controls="apiInspector"
+            >
+              API Log <span class="inspector-badge" id="inspectorCount">0</span>
+            </button>
+          </div>
+        </footer>
+
+        <section class="inspector" id="apiInspector" hidden aria-label="Live API Inspector">
+          <div class="inspector-head">
+            <div>
+              <h2 class="inspector-title">REST API Activity</h2>
+              <p class="inspector-sub">
+                Live requests between this browser and FastAPI + SQLite (<code>/api/todos</code>)
+              </p>
+            </div>
+            <div class="inspector-controls">
+              <a class="btn-small" href="/docs" target="_blank" rel="noreferrer" style="text-decoration: none;">
+                OpenAPI /docs
+              </a>
+              <button type="button" class="btn-small" id="pingHealthBtn">
+                GET /api/health
+              </button>
+              <button type="button" class="btn-small" id="clearLogBtn">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div class="inspector-body">
+            <ul class="log-list" id="apiLogList"></ul>
+            <div class="log-detail" id="apiLogDetail">
+              <p class="log-detail-placeholder">
+                Select a request to inspect its JSON payload and response headers.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

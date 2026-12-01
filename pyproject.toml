@@ -1,0 +1,20 @@
+[project]
+name = "desklist-todo-py"
+version = "1.0.0"
+description = "A calm, full-stack to-do application built with FastAPI, SQLite, and a live REST API inspector."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.27.2,<1.0.0",
+    "pytest>=8.3.3,<9.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
